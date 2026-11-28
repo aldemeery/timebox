@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-28
+
 ### Added
 
 - Durations that combine units, like `2h13m`.
@@ -30,6 +32,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 - A systemd user service for running the daemon.
 - `--help` and `--version`.
 
-[Unreleased]: https://github.com/aldemeery/timebox/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/aldemeery/timebox/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/aldemeery/timebox/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/aldemeery/timebox/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/aldemeery/timebox/releases/tag/v0.1.0

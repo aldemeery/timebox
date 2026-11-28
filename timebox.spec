@@ -4,7 +4,7 @@
 %bcond tests 1
 
 Name:           timebox
-Version:        0.1.1
+Version:        0.2.0
 Release:        1%{?dist}
 Summary:        Personal timeboxing for the terminal
 
@@ -89,6 +89,9 @@ install -Dpm 0644 man/%{name}.1 %{buildroot}%{_mandir}/man1/%{name}.1
 
 
 %changelog
+* Sat Nov 28 2026 Osama Aldemeery <aldemeery@gmail.com> - 0.2.0-1
+- Accept durations that combine units, like 2h13m
+
 * Sat Nov 28 2026 Osama Aldemeery <aldemeery@gmail.com> - 0.1.1-1
 - Add a man page
 
