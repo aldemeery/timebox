@@ -24,3 +24,21 @@ spec = describe "Client" $ do
 
     it "shows the daemon's message when it replies with an error" $
       startOutcome (duration "15m") (task "fix login") (Err InvalidRequest) `shouldBe` Failure "invalid request"
+
+    it "treats a reply meant for stop as unexpected" $
+      forM_ [Stopped (task "test"), Idle] $ \reply ->
+        startOutcome (duration "15m") (task "fix login") reply `shouldBe` unexpectedReply
+
+  describe "stop" $ do
+    it "confirms the stopped box with its task" $
+      stopOutcome (Stopped (task "test")) `shouldBe` Success "Box stopped: test"
+
+    it "gives a soft warning, not a failure, when nothing is running" $
+      stopOutcome Idle `shouldBe` Success "No box is running."
+
+    it "shows the daemon's message when it replies with an error" $
+      stopOutcome (Err InvalidRequest) `shouldBe` Failure "invalid request"
+
+    it "treats a reply meant for start as unexpected" $
+      forM_ [Ok, Busy (task "test")] $ \reply ->
+        stopOutcome reply `shouldBe` unexpectedReply

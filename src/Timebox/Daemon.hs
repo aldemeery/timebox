@@ -16,7 +16,7 @@ import System.Exit (die)
 import System.IO (stderr)
 import System.IO.Error (isDoesNotExistError)
 import System.Process (callProcess)
-import Timebox.Daemon.Core (BoxId, Daemon, StartResult (..), Tick (..), idle, start, tick)
+import Timebox.Daemon.Core (BoxId, Daemon, StartResult (..), StopResult (..), Tick (..), idle, start, stop, tick)
 import Timebox.Duration (renderDuration)
 import Timebox.Protocol (ErrorReason (..), Request (..), Response (..), parseRequest, renderResponse)
 import Timebox.Socket (isListening, serve)
@@ -44,6 +44,13 @@ respond daemon line = renderResponse <$> case parseRequest line of
         logLine ("Box started: " <> taskText task <> " (" <> renderDuration duration <> ")")
         Ok <$ forkIO (watch daemon box task)
       AlreadyRunning running -> pure (Busy running)
+  Just StopRequest -> do
+    result <- atomically (stateTVar daemon stop)
+    case result of
+      StoppedBox stopped -> do
+        logLine ("Box stopped: " <> taskText stopped)
+        pure (Stopped stopped)
+      NothingRunning -> pure Idle
 
 watch :: TVar Daemon -> BoxId -> Task -> IO ()
 watch daemon box task = do
@@ -55,6 +62,7 @@ watch daemon box task = do
     TimeUp -> do
       logLine ("Time is up: " <> taskText task)
       playSound
+    Gone -> pure ()
 
 playSound :: IO ()
 playSound =

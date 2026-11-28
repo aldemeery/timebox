@@ -35,16 +35,34 @@ spec = describe "Protocol" $ do
         ]
         $ \line -> parseRequest line `shouldBe` Nothing
 
+    it "renders STOP" $
+      renderRequest StopRequest `shouldBe` "STOP"
+
+    it "parses STOP" $
+      parseRequest "STOP" `shouldBe` Just StopRequest
+
+    it "rejects STOP with anything else on the line" $
+      forM_ ["STOP now", "STOP ", "stop", " STOP"] $ \line ->
+        parseRequest line `shouldBe` Nothing
+
   describe "responses" $ do
     it "renders OK, BUSY with the running task, and ERR with a message" $ do
       renderResponse Ok `shouldBe` "OK"
       renderResponse (Busy (task "fix login")) `shouldBe` "BUSY fix login"
       renderResponse (Err InvalidRequest) `shouldBe` "ERR invalid request"
 
+    it "renders STOPPED with the stopped task, and IDLE" $ do
+      renderResponse (Stopped (task "fix login")) `shouldBe` "STOPPED fix login"
+      renderResponse Idle `shouldBe` "IDLE"
+
     it "parses OK, BUSY and ERR" $ do
       parseResponse "OK" `shouldBe` Just Ok
       parseResponse "BUSY fix login" `shouldBe` Just (Busy (task "fix login"))
       parseResponse "ERR invalid request" `shouldBe` Just (Err InvalidRequest)
+
+    it "parses STOPPED and IDLE" $ do
+      parseResponse "STOPPED fix login" `shouldBe` Just (Stopped (task "fix login"))
+      parseResponse "IDLE" `shouldBe` Just Idle
 
     it "rejects an unexpected response" $
       forM_
@@ -58,6 +76,9 @@ spec = describe "Protocol" $ do
         , "ERR   "
         , "ERR something else"
         , "ERR \ESC[2Jinvalid request"
+        , "STOPPED"
+        , "STOPPED "
+        , "IDLE now"
         , "NOPE"
         , ByteString.pack [0x45, 0x52, 0x52, 0x20, 0xff]
         ]

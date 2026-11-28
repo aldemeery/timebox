@@ -12,7 +12,7 @@ import System.Exit (ExitCode (..), exitWith)
 import System.IO (hFlush, stderr, stdout)
 import System.Posix.Env.ByteString (getArgs)
 import Timebox.Args (Command (..), parseArgs)
-import Timebox.Client (Outcome (..), startOutcome, unexpectedReply)
+import Timebox.Client (Outcome (..), startOutcome, stopOutcome, unexpectedReply)
 import Timebox.Daemon (runDaemon)
 import Timebox.Protocol (Request (..), parseResponse, renderRequest)
 import Timebox.Socket (request, socketPath)
@@ -27,7 +27,9 @@ main = do
     Just (Start duration task) -> withRuntimeDir $ \dir -> do
       reply <- request (socketPath dir) (renderRequest (StartRequest duration task))
       report (maybe unexpectedReply (startOutcome duration task) (parseResponse reply))
-    Just Stop -> writeStdout "Stop\n"
+    Just Stop -> withRuntimeDir $ \dir -> do
+      reply <- request (socketPath dir) (renderRequest StopRequest)
+      report (maybe unexpectedReply stopOutcome (parseResponse reply))
     Just Daemon -> withRuntimeDir (runDaemon . socketPath)
 
 withRuntimeDir :: (FilePath -> IO ()) -> IO ()

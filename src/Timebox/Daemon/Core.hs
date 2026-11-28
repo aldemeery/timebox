@@ -2,9 +2,11 @@ module Timebox.Daemon.Core
   ( Daemon
   , BoxId
   , StartResult (..)
+  , StopResult (..)
   , Tick (..)
   , idle
   , start
+  , stop
   , tick
   ) where
 
@@ -31,9 +33,15 @@ data StartResult
   | AlreadyRunning Task
   deriving (Eq, Show)
 
+data StopResult
+  = StoppedBox Task
+  | NothingRunning
+  deriving (Eq, Show)
+
 data Tick
   = StillRunning
   | TimeUp
+  | Gone
   deriving (Eq, Show)
 
 idle :: Daemon
@@ -51,7 +59,15 @@ start now duration task daemon = case current daemon of
         , boxDeadline = now + fromIntegral (toSeconds duration)
         }
 
+stop :: Daemon -> (StopResult, Daemon)
+stop daemon = case current daemon of
+  Just box -> (StoppedBox (boxTask box), daemon {current = Nothing})
+  Nothing -> (NothingRunning, daemon)
+
 tick :: BoxId -> POSIXTime -> Daemon -> (Tick, Daemon)
-tick _ now daemon = case current daemon of
-  Just box | now >= boxDeadline box -> (TimeUp, daemon {current = Nothing})
-  _ -> (StillRunning, daemon)
+tick timer now daemon = case current daemon of
+  Nothing -> (Gone, daemon)
+  Just box
+    | boxId box /= timer -> (Gone, daemon)
+    | now >= boxDeadline box -> (TimeUp, daemon {current = Nothing})
+    | otherwise -> (StillRunning, daemon)

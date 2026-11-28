@@ -48,3 +48,24 @@ spec = describe "Daemon core" $ do
         (_, refused) = start 1001 (duration "5s") (task "second") running
     fst (tick box 1006 refused) `shouldBe` StillRunning
     fst (tick box 1010 refused) `shouldBe` TimeUp
+
+  describe "stop" $ do
+    it "stops the running box, naming its task" $ do
+      let (_, running) = start 1000 (duration "30s") (task "test") idle
+      fst (stop running) `shouldBe` StoppedBox (task "test")
+
+    it "says nothing is running when idle" $
+      fst (stop idle) `shouldBe` NothingRunning
+
+    it "never lets a stopped box time up: its timer finds the box gone" $ do
+      let (box, running) = startBox 1000 "30s" idle
+          (_, stopped) = stop running
+      fst (tick box 1030 stopped) `shouldBe` Gone
+
+    it "never lets an old box's timer fire for a box started after a stop" $ do
+      let (old, running) = startBox 1000 "10s" idle
+          (_, stopped) = stop running
+          (new, replaced) = startBox 1005 "60s" stopped
+      fst (tick old 1010 replaced) `shouldBe` Gone
+      fst (tick old 1065 replaced) `shouldBe` Gone
+      fst (tick new 1065 replaced) `shouldBe` TimeUp

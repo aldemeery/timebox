@@ -3,6 +3,7 @@
 module Timebox.Client
   ( Outcome (..)
   , startOutcome
+  , stopOutcome
   , unexpectedReply
   ) where
 
@@ -22,6 +23,15 @@ startOutcome duration task Ok =
 startOutcome _ _ (Busy running) =
   Failure ("A box is already running: " <> taskText running <> ". Stop it first with: timebox stop")
 startOutcome _ _ (Err reason) = Failure (reasonText reason)
+startOutcome _ _ (Stopped _) = unexpectedReply
+startOutcome _ _ Idle = unexpectedReply
+
+stopOutcome :: Response -> Outcome
+stopOutcome (Stopped task) = Success ("Box stopped: " <> taskText task)
+stopOutcome Idle = Success "No box is running."
+stopOutcome (Err reason) = Failure (reasonText reason)
+stopOutcome Ok = unexpectedReply
+stopOutcome (Busy _) = unexpectedReply
 
 unexpectedReply :: Outcome
 unexpectedReply = Failure "timebox daemon sent an unexpected reply"
