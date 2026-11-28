@@ -3,6 +3,7 @@
 module Timebox.ClientSpec (spec) where
 
 import Control.Monad (forM_)
+import Foreign.C.Error (eACCES, eCONNREFUSED, eNOENT, errnoToIOError)
 import Test.Hspec
 import Timebox.Client
 import Timebox.Fixtures (duration, task)
@@ -28,6 +29,15 @@ spec = describe "Client" $ do
     it "treats a reply meant for stop as unexpected" $
       forM_ [Stopped (task "test"), Idle] $ \reply ->
         startOutcome (duration "15m") (task "fix login") reply `shouldBe` unexpectedReply
+
+  describe "connecting" $ do
+    it "says the daemon isn't running when its socket is missing or refuses the connection" $
+      forM_ [eNOENT, eCONNREFUSED] $ \errno ->
+        connectionFailure (errnoToIOError "connect" errno Nothing Nothing)
+          `shouldBe` Just (Failure "timebox daemon is not running. Start it with: systemctl --user start timebox")
+
+    it "leaves any other connection error alone" $
+      connectionFailure (errnoToIOError "connect" eACCES Nothing Nothing) `shouldBe` Nothing
 
   describe "stop" $ do
     it "confirms the stopped box with its task" $

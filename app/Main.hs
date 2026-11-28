@@ -2,6 +2,7 @@
 
 module Main (main) where
 
+import Control.Exception (throwIO, try)
 import Data.Text (Text)
 import Data.Text qualified as Text
 import Data.Text.IO.Utf8 qualified as Utf8
@@ -12,9 +13,9 @@ import System.Exit (ExitCode (..), exitWith)
 import System.IO (hFlush, stderr, stdout)
 import System.Posix.Env.ByteString (getArgs)
 import Timebox.Args (Command (..), parseArgs)
-import Timebox.Client (Outcome (..), startOutcome, stopOutcome, unexpectedReply)
+import Timebox.Client (Outcome (..), connectionFailure, startOutcome, stopOutcome, unexpectedReply)
 import Timebox.Daemon (runDaemon)
-import Timebox.Protocol (Request (..), parseResponse, renderRequest)
+import Timebox.Protocol (Request (..), Response, parseResponse, renderRequest)
 import Timebox.Socket (request, socketPath)
 
 main :: IO ()
@@ -24,13 +25,17 @@ main = do
     Nothing -> usageError
     Just Help -> writeStdout usage
     Just Version -> writeStdout ("timebox " <> Text.pack (showVersion version) <> "\n")
-    Just (Start duration task) -> withRuntimeDir $ \dir -> do
-      reply <- request (socketPath dir) (renderRequest (StartRequest duration task))
-      report (maybe unexpectedReply (startOutcome duration task) (parseResponse reply))
-    Just Stop -> withRuntimeDir $ \dir -> do
-      reply <- request (socketPath dir) (renderRequest StopRequest)
-      report (maybe unexpectedReply stopOutcome (parseResponse reply))
+    Just (Start duration task) -> withRuntimeDir $ \dir ->
+      askDaemon dir (StartRequest duration task) (startOutcome duration task)
+    Just Stop -> withRuntimeDir $ \dir -> askDaemon dir StopRequest stopOutcome
     Just Daemon -> withRuntimeDir runDaemon
+
+askDaemon :: FilePath -> Request -> (Response -> Outcome) -> IO ()
+askDaemon dir message outcomeOf = do
+  result <- try (request (socketPath dir) (renderRequest message))
+  case result of
+    Left e -> maybe (throwIO e) report (connectionFailure e)
+    Right reply -> report (maybe unexpectedReply outcomeOf (parseResponse reply))
 
 withRuntimeDir :: (FilePath -> IO ()) -> IO ()
 withRuntimeDir action = do

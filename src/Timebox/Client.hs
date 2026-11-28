@@ -4,9 +4,12 @@ module Timebox.Client
   ( Outcome (..)
   , startOutcome
   , stopOutcome
+  , connectionFailure
   , unexpectedReply
   ) where
 
+import Control.Exception (IOException)
+import System.IO.Error (isDoesNotExistError)
 import Data.Text (Text)
 import Timebox.Duration (Duration, renderDuration)
 import Timebox.Protocol (Response (..), reasonText)
@@ -32,6 +35,12 @@ stopOutcome Idle = Success "No box is running."
 stopOutcome (Err reason) = Failure (reasonText reason)
 stopOutcome Ok = unexpectedReply
 stopOutcome (Busy _) = unexpectedReply
+
+connectionFailure :: IOException -> Maybe Outcome
+connectionFailure e
+  | isDoesNotExistError e =
+      Just (Failure "timebox daemon is not running. Start it with: systemctl --user start timebox")
+  | otherwise = Nothing
 
 unexpectedReply :: Outcome
 unexpectedReply = Failure "timebox daemon sent an unexpected reply"
