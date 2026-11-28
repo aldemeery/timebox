@@ -6,10 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-11-28
+
 ### Added
 
 - `timebox start` and `timebox stop`, with durations like `90s`, `15m` or `2h`.
 - `timebox daemon`, which plays a sound when time is up.
 - `$XDG_RUNTIME_DIR/timebox/current`, so your shell prompt can show the running box.
-- A systemd user service, so the daemon starts when you log in.
+- A systemd user service for running the daemon.
 - `--help` and `--version`.
+
+[Unreleased]: https://github.com/aldemeery/timebox/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/aldemeery/timebox/releases/tag/v0.1.0
