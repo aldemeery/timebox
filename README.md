@@ -48,7 +48,7 @@ timebox start 90s tea
 timebox stop                         # ends the box early, without the sound
 ```
 
-Durations are a whole number of seconds (`90s`), minutes (`25m`) or hours (`2h`), up to 24 hours. Only one box runs at a time, so stop it before starting another.
+Durations are made of hours, minutes and seconds, like `90s`, `25m`, `2h` or `2h13m`, up to 24 hours. Only one box runs at a time, so stop it before starting another.
 
 ### In your shell prompt
 

@@ -28,18 +28,19 @@ It is not started or enabled for you; see
 .BI start " duration task" \fR...
 Start a box.
 .I duration
-is a whole number followed by
-.B s
-(seconds),
+is one or more whole numbers, each followed by
+.B h
+(hours),
 .B m
 (minutes) or
-.B h
-(hours), such as
-.BR 90s ,
-.B 25m
+.B s
+(seconds), such as
+.BR 25m ,
+.B 2h
 or
-.BR 2h ,
-and at most 24 hours.
+.BR 2h13m .
+The parts are added up, in any order.
+It must be at most 24 hours.
 The remaining arguments are joined with single spaces to form the
 .IR task ,
 so quotes are optional.

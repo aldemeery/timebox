@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Durations that combine units, like `2h13m`.
+
+### Changed
+
+- Durations are shown the same way, like `1h30m` instead of `90m`.
+
 ## [0.1.1] - 2026-11-28
 
 ### Added

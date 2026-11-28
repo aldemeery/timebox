@@ -68,7 +68,7 @@ usage :: Text
 usage =
   Text.unlines
     [ "Usage:"
-    , "  timebox start <duration> <task>   Start a box. Duration: 90s, 15m or 2h, at most 24h."
+    , "  timebox start <duration> <task>   Start a box. Duration: 25m, 2h or 2h13m, at most 24h."
     , "  timebox stop                      Stop the running box."
     , "  timebox daemon                    Run the daemon (normally started by systemd)."
     , "  timebox --help                    Show this message."

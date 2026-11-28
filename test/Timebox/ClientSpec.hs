@@ -15,8 +15,18 @@ spec = describe "Client" $ do
     it "confirms the box with its task and duration" $
       startOutcome (duration "15m") (task "fix login") Ok `shouldBe` Success "Box started: fix login (15m)"
 
-    it "shows the duration in the largest whole unit" $
-      forM_ [("90s", "90s"), ("120s", "2m"), ("90m", "90m"), ("60m", "1h"), ("2h", "2h")] $ \(given, shown) ->
+    it "shows the duration in hours, minutes and seconds, leaving out zero parts" $
+      forM_
+        [ ("90s", "1m30s")
+        , ("120s", "2m")
+        , ("90m", "1h30m")
+        , ("60m", "1h")
+        , ("2h", "2h")
+        , ("2h13m", "2h13m")
+        , ("3661s", "1h1m1s")
+        , ("2h5s", "2h5s")
+        ]
+        $ \(given, shown) ->
         startOutcome (duration given) (task "fix") Ok `shouldBe` Success ("Box started: fix (" <> shown <> ")")
 
     it "refuses with the running task and how to stop it when a box is already running" $

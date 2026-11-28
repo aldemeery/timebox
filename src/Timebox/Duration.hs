@@ -6,6 +6,7 @@ module Timebox.Duration
   , toSeconds
   ) where
 
+import Control.Monad (guard)
 import Data.Char (isDigit)
 import Data.Text (Text)
 import Data.Text qualified as Text
@@ -14,12 +15,16 @@ newtype Duration = Duration Int
   deriving (Eq, Show)
 
 parseDuration :: Text -> Maybe Duration
-parseDuration text = case Text.span isDigit text of
-  (digits, unit)
-    | not (Text.null digits), [u] <- Text.unpack unit -> do
-        perUnit <- lookup u [('s', 1), ('m', 60), ('h', 3600)]
-        fromSeconds (read (Text.unpack digits) * perUnit)
-  _ -> Nothing
+parseDuration = parts 0
+  where
+    parts total text
+      | Text.null text = fromSeconds total
+      | otherwise = do
+          let (digits, afterDigits) = Text.span isDigit text
+          guard (not (Text.null digits))
+          (unit, rest) <- Text.uncons afterDigits
+          perUnit <- lookup unit [('h', 3600), ('m', 60), ('s', 1)]
+          parts (total + read (Text.unpack digits) * perUnit) rest
 
 fromSeconds :: Integer -> Maybe Duration
 fromSeconds seconds
@@ -27,12 +32,12 @@ fromSeconds seconds
   | otherwise = Nothing
 
 renderDuration :: Duration -> Text
-renderDuration (Duration seconds)
-  | seconds `mod` 3600 == 0 = amount (seconds `div` 3600) 'h'
-  | seconds `mod` 60 == 0 = amount (seconds `div` 60) 'm'
-  | otherwise = amount seconds 's'
-  where
-    amount n unit = Text.pack (show n) `Text.snoc` unit
+renderDuration (Duration seconds) =
+  Text.concat
+    [ Text.pack (show amount) `Text.snoc` unit
+    | (amount, unit) <- [(seconds `div` 3600, 'h'), (seconds `mod` 3600 `div` 60, 'm'), (seconds `mod` 60, 's')]
+    , amount > 0
+    ]
 
 toSeconds :: Duration -> Int
 toSeconds (Duration seconds) = seconds

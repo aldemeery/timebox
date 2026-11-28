@@ -31,6 +31,18 @@ spec = describe "parseArgs" $ do
     it "reads a duration in hours" $
       start ["start", "2h", "fix"] `shouldBe` Just (7200, "fix")
 
+    it "reads a duration that combines hours, minutes and seconds" $
+      forM_ [("2h13m", 7980), ("1h30m", 5400), ("1m30s", 90), ("2h5s", 7205), ("1h2m3s", 3723), ("1h0m", 3600)] $ \(given, seconds) ->
+        start ["start", given, "fix"] `shouldBe` Just (seconds, "fix")
+
+    it "adds up the parts of a combined duration, in any order" $
+      forM_ [("13m2h", 7980), ("30s1m", 90), ("1h1h", 7200), ("1h30m1h", 9000), ("5m5m", 600)] $ \(given, seconds) ->
+        start ["start", given, "fix"] `shouldBe` Just (seconds, "fix")
+
+    it "rejects a combined duration that is malformed" $
+      forM_ ["1h30", "h30m", "1hm", "1h 30m", "1h-30m", "1h+30m", "1H30m", "0h0m"] $ \duration ->
+        parse ["start", duration, "fix"] `shouldBe` Nothing
+
     it "rejects a zero duration" $
       forM_ ["0m", "0s", "00m"] $ \duration ->
         parse ["start", duration, "fix"] `shouldBe` Nothing
@@ -39,9 +51,10 @@ spec = describe "parseArgs" $ do
       start ["start", "1440m", "fix"] `shouldBe` Just (86400, "fix")
       start ["start", "86400s", "fix"] `shouldBe` Just (86400, "fix")
       start ["start", "24h", "fix"] `shouldBe` Just (86400, "fix")
+      start ["start", "23h59m60s", "fix"] `shouldBe` Just (86400, "fix")
 
     it "rejects a duration over 24 hours, however large" $
-      forM_ ["1441m", "86401s", "25h", "18446744073709551676s"] $ \duration ->
+      forM_ ["1441m", "86401s", "25h", "24h1s", "18446744073709551676s", "1h18446744073709551676s"] $ \duration ->
         parse ["start", duration, "fix"] `shouldBe` Nothing
 
     it "joins the remaining arguments into one task, so quotes are optional" $ do
