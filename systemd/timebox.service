@@ -1,0 +1,10 @@
+[Unit]
+Description=timebox daemon
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/timebox daemon
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
