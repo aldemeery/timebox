@@ -1,6 +1,6 @@
 cabal-version:      3.12
 name:               timebox
-version:            0.1.0
+version:            0.1.1
 synopsis:           Personal timeboxing for the terminal
 description:
   Start a box (one task with a time limit) and a sound plays when the time
