@@ -17,7 +17,8 @@ bug-reports:        https://github.com/aldemeery/timebox/issues
 build-type:         Simple
 extra-doc-files:    CHANGELOG.md
                     README.md
-extra-source-files: systemd/timebox.service
+extra-source-files: man/timebox.1
+                    systemd/timebox.service
 
 source-repository head
   type:             git

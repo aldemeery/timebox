@@ -27,6 +27,7 @@ cabal install exe:timebox --installdir ~/.local/bin --install-method=copy
 mkdir -p ~/.config/systemd/user
 cp systemd/timebox.service ~/.config/systemd/user/
 systemctl --user daemon-reload
+install -Dm644 man/timebox.1 ~/.local/share/man/man1/timebox.1
 ```
 
 ## Usage

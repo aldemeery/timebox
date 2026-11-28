@@ -1,0 +1,141 @@
+.TH TIMEBOX 1 2026-11-28 timebox "User Commands"
+.SH NAME
+timebox \- timeboxing for the terminal
+.SH SYNOPSIS
+\fBtimebox start\fR \fIduration\fR \fItask\fR...
+.br
+.B timebox stop
+.br
+.B timebox daemon
+.br
+.B timebox
+.RB [ \-\-help | \-\-version ]
+.SH DESCRIPTION
+A box is one task with a time limit.
+.B timebox start
+returns at once, a daemon keeps the time in the background, and a sound
+plays when the time is up.
+.B timebox stop
+ends the box early, without the sound.
+Only one box runs at a time, and nothing is tracked or kept afterwards.
+.PP
+The daemon normally runs as the systemd user service
+.BR timebox.service .
+It is not started or enabled for you; see
+.BR EXAMPLES .
+.SH COMMANDS
+.TP
+.BI start " duration task" \fR...
+Start a box.
+.I duration
+is a whole number followed by
+.B s
+(seconds),
+.B m
+(minutes) or
+.B h
+(hours), such as
+.BR 90s ,
+.B 25m
+or
+.BR 2h ,
+and at most 24 hours.
+The remaining arguments are joined with single spaces to form the
+.IR task ,
+so quotes are optional.
+The task must be printable text on one line.
+If a box is already running, it is left alone and the command fails.
+.TP
+.B stop
+Stop the running box without the sound.
+If no box is running, it says so and exits with status 0.
+.TP
+.B daemon
+Run the daemon in the foreground.
+It logs to standard error, plays the sound with
+.BR pw\-play ,
+and removes its socket and state file when it receives SIGTERM or SIGINT.
+It exits with status 1 if another daemon is already running.
+.SH OPTIONS
+.TP
+.B \-\-help
+Print the usage message and exit.
+.TP
+.B \-\-version
+Print the version and exit.
+.SH EXIT STATUS
+.TP
+.B 0
+Success, including
+.B timebox stop
+when no box is running.
+.TP
+.B 1
+A box is already running, the daemon is not running,
+.B \%XDG_RUNTIME_DIR
+is not set, or another error occurred.
+.TP
+.B 2
+Invalid arguments.
+.SH ENVIRONMENT
+.TP
+.B \%XDG_RUNTIME_DIR
+The directory for the socket and the state file.
+It must be set; your login session normally sets it.
+.SH FILES
+.TP
+.I $XDG_RUNTIME_DIR/timebox.sock
+The daemon's socket.
+.TP
+.I $XDG_RUNTIME_DIR/timebox/current
+Present only while a box runs.
+It holds one line: the deadline in seconds since the epoch, a space,
+and the task.
+Shell prompts can read it; see
+.BR EXAMPLES .
+.TP
+.I /usr/lib/systemd/user/timebox.service
+The systemd user service.
+.SH EXAMPLES
+Start the daemon, then work on one task for 25 minutes:
+.PP
+.EX
+systemctl \-\-user start timebox
+timebox start 25m write the report
+.EE
+.PP
+Stop early:
+.PP
+.EX
+timebox stop
+.EE
+.PP
+Start the daemon at every login:
+.PP
+.EX
+systemctl \-\-user enable \-\-now timebox
+.EE
+.PP
+Show the running box in a bash or zsh prompt:
+.PP
+.EX
+if read \-r end task < "$XDG_RUNTIME_DIR/timebox/current" 2>/dev/null; then
+  echo "$task: $(( (end \- $(date +%s) + 59) / 60 ))m left"
+fi
+.EE
+.PP
+Read the daemon's log:
+.PP
+.EX
+journalctl \-\-user \-u timebox
+.EE
+.SH BUGS
+Report bugs at
+.UR https://github.com/aldemeery/timebox/issues
+.UE .
+.SH AUTHOR
+Osama Aldemeery
+.SH SEE ALSO
+.BR systemctl (1),
+.BR journalctl (1),
+.BR pw\-cat (1)

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [Unreleased]
 
+### Added
+
+- A man page: `man timebox`.
+
 ## [0.1.0] - 2026-11-28
 
 ### Added

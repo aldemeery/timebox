@@ -59,6 +59,7 @@ command-line client talks to it over a Unix domain socket.
 # End cabal-rpm install
 install -Dpm 0644 systemd/%{name}.service %{buildroot}%{_userunitdir}/%{name}.service
 sed -i 's|%%h/.local/bin|%{_bindir}|' %{buildroot}%{_userunitdir}/%{name}.service
+install -Dpm 0644 man/%{name}.1 %{buildroot}%{_mandir}/man1/%{name}.1
 
 
 %check
@@ -84,6 +85,7 @@ sed -i 's|%%h/.local/bin|%{_bindir}|' %{buildroot}%{_userunitdir}/%{name}.servic
 %{_bindir}/%{name}
 # End cabal-rpm files
 %{_userunitdir}/%{name}.service
+%{_mandir}/man1/%{name}.1*
 
 
 %changelog
