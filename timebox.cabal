@@ -1,4 +1,4 @@
-cabal-version:      3.0
+cabal-version:      3.12
 name:               timebox
 version:            0.1.0
 synopsis:           Personal timeboxing for the terminal
@@ -21,9 +21,32 @@ source-repository head
   type:             git
   location:         https://github.com/aldemeery/timebox.git
 
-executable timebox
-  main-is:          Main.hs
-  hs-source-dirs:   app
-  build-depends:    base >=4.20 && <5
+common shared
+  build-depends:    base >=4.20 && <5,
+                    bytestring >=0.12 && <0.13,
+                    text >=2.1 && <2.2
   default-language: GHC2021
-  ghc-options:      -Wall -threaded
+  ghc-options:      -Wall
+
+executable timebox
+  import:           shared
+  main-is:          Main.hs
+  hs-source-dirs:   app src
+  other-modules:    PackageInfo_timebox
+                    Timebox.Args
+                    Timebox.Duration
+                    Timebox.Task
+  autogen-modules:  PackageInfo_timebox
+  build-depends:    unix >=2.8 && <2.9
+  ghc-options:      -threaded
+
+test-suite timebox-test
+  import:           shared
+  type:             exitcode-stdio-1.0
+  main-is:          Main.hs
+  hs-source-dirs:   test src
+  other-modules:    Timebox.Args
+                    Timebox.ArgsSpec
+                    Timebox.Duration
+                    Timebox.Task
+  build-depends:    hspec >=2.11 && <3
