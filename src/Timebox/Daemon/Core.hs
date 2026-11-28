@@ -29,7 +29,7 @@ data Daemon = Daemon
   }
 
 data StartResult
-  = Started BoxId
+  = Started BoxId POSIXTime
   | AlreadyRunning Task
   deriving (Eq, Show)
 
@@ -50,7 +50,7 @@ idle = Daemon {nextId = 0, current = Nothing}
 start :: POSIXTime -> Duration -> Task -> Daemon -> (StartResult, Daemon)
 start now duration task daemon = case current daemon of
   Just running -> (AlreadyRunning (boxTask running), daemon)
-  Nothing -> (Started (boxId box), Daemon {nextId = nextId daemon + 1, current = Just box})
+  Nothing -> (Started (boxId box) (boxDeadline box), Daemon {nextId = nextId daemon + 1, current = Just box})
   where
     box =
       Box

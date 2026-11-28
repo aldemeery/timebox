@@ -9,18 +9,25 @@ import Timebox.Daemon.Core
 import Timebox.Fixtures (duration, task)
 
 isStarted :: StartResult -> Bool
-isStarted (Started _) = True
+isStarted (Started _ _) = True
 isStarted (AlreadyRunning _) = False
+
+deadlineOf :: StartResult -> Maybe POSIXTime
+deadlineOf (Started _ deadline) = Just deadline
+deadlineOf (AlreadyRunning _) = Nothing
 
 startBox :: POSIXTime -> Text -> Daemon -> (BoxId, Daemon)
 startBox now boxLength daemon = case start now (duration boxLength) (task "test") daemon of
-  (Started box, next) -> (box, next)
+  (Started box _, next) -> (box, next)
   (AlreadyRunning _, _) -> error "expected the box to start"
 
 spec :: Spec
 spec = describe "Daemon core" $ do
   it "starts a box when idle" $
     fst (start 1000 (duration "10s") (task "test") idle) `shouldSatisfy` isStarted
+
+  it "gives the new box's deadline: the start time plus the duration" $
+    deadlineOf (fst (start 1000.25 (duration "10s") (task "test") idle)) `shouldBe` Just 1010.25
 
   it "refuses a second box while one is running, naming the running task" $ do
     let (_, running) = start 1000 (duration "10s") (task "first") idle

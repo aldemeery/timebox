@@ -30,7 +30,7 @@ main = do
     Just Stop -> withRuntimeDir $ \dir -> do
       reply <- request (socketPath dir) (renderRequest StopRequest)
       report (maybe unexpectedReply stopOutcome (parseResponse reply))
-    Just Daemon -> withRuntimeDir (runDaemon . socketPath)
+    Just Daemon -> withRuntimeDir runDaemon
 
 withRuntimeDir :: (FilePath -> IO ()) -> IO ()
 withRuntimeDir action = do
