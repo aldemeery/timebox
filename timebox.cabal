@@ -1,0 +1,29 @@
+cabal-version:      3.0
+name:               timebox
+version:            0.1.0
+synopsis:           Personal timeboxing for the terminal
+description:
+  Start a box (one task with a time limit) and a sound plays when the time
+  runs out. A small daemon, supervised by a systemd user service, holds the
+  box; the command-line client talks to it over a Unix domain socket.
+category:           Utility
+license:            BSD-3-Clause
+license-file:       LICENSE
+copyright:          2026 Osama Aldemeery
+author:             Osama Aldemeery
+maintainer:         aldemeery@gmail.com
+homepage:           https://github.com/aldemeery/timebox
+bug-reports:        https://github.com/aldemeery/timebox/issues
+build-type:         Simple
+extra-doc-files:    CHANGELOG.md
+
+source-repository head
+  type:             git
+  location:         https://github.com/aldemeery/timebox.git
+
+executable timebox
+  main-is:          Main.hs
+  hs-source-dirs:   app
+  build-depends:    base >=4.20 && <5
+  default-language: GHC2021
+  ghc-options:      -Wall -threaded
