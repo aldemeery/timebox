@@ -9,4 +9,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 ### Added
 
 - `timebox start` and `timebox stop`, with durations like `90s`, `15m` or `2h`.
+- `timebox daemon`, which plays a sound when time is up.
 - `--help` and `--version`.

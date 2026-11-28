@@ -1,0 +1,26 @@
+{-# LANGUAGE OverloadedStrings #-}
+
+module Timebox.ClientSpec (spec) where
+
+import Control.Monad (forM_)
+import Test.Hspec
+import Timebox.Client
+import Timebox.Fixtures (duration, task)
+import Timebox.Protocol (ErrorReason (..), Response (..))
+
+spec :: Spec
+spec = describe "Client" $ do
+  describe "start" $ do
+    it "confirms the box with its task and duration" $
+      startOutcome (duration "15m") (task "fix login") Ok `shouldBe` Success "Box started: fix login (15m)"
+
+    it "shows the duration in the largest whole unit" $
+      forM_ [("90s", "90s"), ("120s", "2m"), ("90m", "90m"), ("60m", "1h"), ("2h", "2h")] $ \(given, shown) ->
+        startOutcome (duration given) (task "fix") Ok `shouldBe` Success ("Box started: fix (" <> shown <> ")")
+
+    it "refuses with the running task and how to stop it when a box is already running" $
+      startOutcome (duration "15m") (task "fix login") (Busy (task "write docs"))
+        `shouldBe` Failure "A box is already running: write docs. Stop it first with: timebox stop"
+
+    it "shows the daemon's message when it replies with an error" $
+      startOutcome (duration "15m") (task "fix login") (Err InvalidRequest) `shouldBe` Failure "invalid request"

@@ -1,6 +1,8 @@
 module Timebox.Duration
   ( Duration
+  , fromSeconds
   , parseDuration
+  , renderDuration
   , toSeconds
   ) where
 
@@ -23,6 +25,14 @@ fromSeconds :: Integer -> Maybe Duration
 fromSeconds seconds
   | seconds > 0 && seconds <= maxSeconds = Just (Duration (fromInteger seconds))
   | otherwise = Nothing
+
+renderDuration :: Duration -> Text
+renderDuration (Duration seconds)
+  | seconds `mod` 3600 == 0 = amount (seconds `div` 3600) 'h'
+  | seconds `mod` 60 == 0 = amount (seconds `div` 60) 'm'
+  | otherwise = amount seconds 's'
+  where
+    amount n unit = Text.pack (show n) `Text.snoc` unit
 
 toSeconds :: Duration -> Int
 toSeconds (Duration seconds) = seconds

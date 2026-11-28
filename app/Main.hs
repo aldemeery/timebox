@@ -1,11 +1,21 @@
+{-# LANGUAGE OverloadedStrings #-}
+
 module Main (main) where
 
+import Data.Text (Text)
+import Data.Text qualified as Text
+import Data.Text.IO.Utf8 qualified as Utf8
 import Data.Version (showVersion)
 import PackageInfo_timebox (version)
-import System.Exit (ExitCode (..), die, exitWith)
-import System.IO (hFlush, hPutStr, stderr, stdout)
+import System.Environment (lookupEnv)
+import System.Exit (ExitCode (..), exitWith)
+import System.IO (hFlush, stderr, stdout)
 import System.Posix.Env.ByteString (getArgs)
 import Timebox.Args (Command (..), parseArgs)
+import Timebox.Client (Outcome (..), startOutcome, unexpectedReply)
+import Timebox.Daemon (runDaemon)
+import Timebox.Protocol (Request (..), parseResponse, renderRequest)
+import Timebox.Socket (request, socketPath)
 
 main :: IO ()
 main = do
@@ -13,25 +23,43 @@ main = do
   case parseArgs args of
     Nothing -> usageError
     Just Help -> writeStdout usage
-    Just Version -> writeStdout ("timebox " ++ showVersion version ++ "\n")
-    Just command@Start {} -> writeStdout (show command ++ "\n")
-    Just Stop -> writeStdout (show Stop ++ "\n")
-    Just Daemon -> die "timebox daemon is not implemented yet"
+    Just Version -> writeStdout ("timebox " <> Text.pack (showVersion version) <> "\n")
+    Just (Start duration task) -> withRuntimeDir $ \dir -> do
+      reply <- request (socketPath dir) (renderRequest (StartRequest duration task))
+      report (maybe unexpectedReply (startOutcome duration task) (parseResponse reply))
+    Just Stop -> writeStdout "Stop\n"
+    Just Daemon -> withRuntimeDir (runDaemon . socketPath)
+
+withRuntimeDir :: (FilePath -> IO ()) -> IO ()
+withRuntimeDir action = do
+  dir <- lookupEnv "XDG_RUNTIME_DIR"
+  case dir of
+    Just path | not (null path) -> action path
+    _ -> failWith "XDG_RUNTIME_DIR is not set"
+
+report :: Outcome -> IO ()
+report (Success message) = writeStdout (message <> "\n")
+report (Failure message) = failWith message
+
+failWith :: Text -> IO a
+failWith message = do
+  Utf8.hPutStrLn stderr message
+  exitWith (ExitFailure 1)
 
 -- | Flush straight away, so a failed write ends the program with an error
 -- instead of being dropped by the flush at exit.
-writeStdout :: String -> IO ()
-writeStdout text = putStr text >> hFlush stdout
+writeStdout :: Text -> IO ()
+writeStdout text = Utf8.putStr text >> hFlush stdout
 
 -- | Print the usage message to stderr and exit with code 2.
 usageError :: IO a
 usageError = do
-  hPutStr stderr usage
+  Utf8.hPutStr stderr usage
   exitWith (ExitFailure 2)
 
-usage :: String
+usage :: Text
 usage =
-  unlines
+  Text.unlines
     [ "Usage:"
     , "  timebox start <duration> <task>   Start a box. Duration: 90s, 15m or 2h, at most 24h."
     , "  timebox stop                      Stop the running box."
